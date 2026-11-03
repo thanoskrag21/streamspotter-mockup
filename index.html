@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamSpotter Mockup</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background-color: #0f1115; color: #fff; margin: 0; padding: 20px; }
+        .container { max-width: 400px; margin: 0 auto; background: #1a1d24; border-radius: 12px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h1 { color: #53fc18; font-size: 24px; text-align: center; }
+        label { font-size: 14px; color: #a0a5b1; display: block; margin-top: 15px; }
+        select { width: 100%; padding: 12px; margin-top: 5px; background: #2c313c; border: 1px solid #3e4555; color: white; border-radius: 6px; }
+        button { width: 100%; padding: 15px; margin-top: 25px; background: #53fc18; color: #000; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .result { display: none; margin-top: 25px; padding: 15px; background: #2c313c; border-left: 4px solid #53fc18; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-screen">
+        <h1>StreamSpotter</h1>
+        <p style="text-align: center; color: #a0a5b1; font-size: 14px;">Predict the best time to go live.</p>
+        
+        <label>Select Game</label>
+        <select id="game">
+            <option>EA Sports FC</option>
+            <option>Call of Duty: Black Ops</option>
+        </select>
+
+        <label>Select Your Timezone</label>
+        <select id="timezone">
+            <option>Europe/Athens (EET)</option>
+            <option>US Eastern (EST)</option>
+        </select>
+
+        <button onclick="predict()">Run Predictive Model</button>
+
+        <div class="result" id="prediction-result">
+            <p style="margin: 0; color: #a0a5b1; font-size: 12px;">AI Prediction generated:</p>
+            <h2 style="margin: 5px 0; font-size: 18px;">Optimal Start Time: 19:30 EET</h2>
+            <p style="margin: 0; font-size: 14px; color: #53fc18;">Expected Viewer Peak: +42% vs average</p>
+        </div>
+    </div>
+
+    <script>
+        function predict() {
+            document.getElementById('prediction-result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
