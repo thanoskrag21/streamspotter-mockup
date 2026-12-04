@@ -1,49 +1,979 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamSpotter Mockup</title>
-    <style>
-        body { font-family: -apple-system, sans-serif; background-color: #0f1115; color: #fff; margin: 0; padding: 20px; }
-        .container { max-width: 400px; margin: 0 auto; background: #1a1d24; border-radius: 12px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        h1 { color: #53fc18; font-size: 24px; text-align: center; }
-        label { font-size: 14px; color: #a0a5b1; display: block; margin-top: 15px; }
-        select { width: 100%; padding: 12px; margin-top: 5px; background: #2c313c; border: 1px solid #3e4555; color: white; border-radius: 6px; }
-        button { width: 100%; padding: 15px; margin-top: 25px; background: #53fc18; color: #000; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
-        .result { display: none; margin-top: 25px; padding: 15px; background: #2c313c; border-left: 4px solid #53fc18; border-radius: 4px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamSpotter V2 — AI Go-Live Forecaster</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1b2232;
+      --border: #273147;
+      --primary: #7c5cff;
+      --primary-hover: #6a47ff;
+      --accent: #22d3ee;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #181f33 0%, #07090d 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 410px;
+      height: 820px;
+      max-height: 94vh;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Top Header */
+    .app-header {
+      padding: 18px 20px 14px;
+      background: rgba(19, 24, 35, 0.92);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124, 92, 255, 0.4);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .version-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    /* Scrollable Main Area */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 18px 24px;
+      scroll-behavior: smooth;
+    }
+
+    .app-content::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .app-content::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Typography */
+    .intro-banner {
+      background: linear-gradient(135deg, rgba(124, 92, 255, 0.16), rgba(34, 211, 238, 0.08));
+      border: 1px solid rgba(124, 92, 255, 0.3);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .intro-banner h2 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .intro-banner p {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .platform-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn.active {
+      background: rgba(124, 92, 255, 0.2);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(124, 92, 255, 0.4);
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--primary), #5b3df5);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s;
+      box-shadow: 0 8px 22px rgba(124, 92, 255, 0.32);
+    }
+
+    .primary-btn:hover {
+      opacity: 0.95;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* Result Box */
+    .result-card {
+      border-color: rgba(124, 92, 255, 0.45);
+      background: linear-gradient(180deg, rgba(124, 92, 255, 0.12) 0%, var(--surface) 100%);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .best-time {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .best-time-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .boost-badge {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .metric-box .val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .metric-box .lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .why-box {
+      background: rgba(11, 14, 20, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #d1d5db;
+      margin-top: 10px;
+    }
+
+    .why-box strong {
+      color: var(--accent);
+    }
+
+    /* Bar Charts */
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      height: 115px;
+      padding-top: 14px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 6px 6px 3px 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: height 0.35s ease, background 0.25s ease;
+      position: relative;
+    }
+
+    .bar-fill.peak {
+      background: linear-gradient(180deg, var(--accent), var(--primary));
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(124, 92, 255, 0.45);
+    }
+
+    .bar-label {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Trends List */
+    .trend-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .trend-row:last-child {
+      border-bottom: none;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .tag.low { background: rgba(52, 211, 153, 0.14); color: var(--success); }
+    .tag.med { background: rgba(251, 191, 36, 0.14); color: var(--warning); }
+    .tag.high { background: rgba(248, 113, 113, 0.14); color: var(--danger); }
+
+    /* Tips */
+    .tip-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .tip-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .tip-icon {
+      font-size: 18px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .tip-item h4 {
+      font-size: 13.5px;
+      margin-bottom: 3px;
+    }
+
+    .tip-item p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--success);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px 12px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 4px;
+      border-radius: 10px;
+      transition: color 0.18s;
+    }
+
+    .nav-btn span.ico {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .demo-footnote {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
 </head>
 <body>
-    <div class="container" id="main-screen">
-        <h1>StreamSpotter</h1>
-        <p style="text-align: center; color: #a0a5b1; font-size: 14px;">Predict the best time to go live.</p>
-        
-        <label>Select Game</label>
-        <select id="game">
-            <option>EA Sports FC</option>
-            <option>Call of Duty: Black Ops</option>
-        </select>
-
-        <label>Select Your Timezone</label>
-        <select id="timezone">
-            <option>Europe/Athens (EET)</option>
-            <option>US Eastern (EST)</option>
-        </select>
-
-        <button onclick="predict()">Run Predictive Model</button>
-
-        <div class="result" id="prediction-result">
-            <p style="margin: 0; color: #a0a5b1; font-size: 12px;">AI Prediction generated:</p>
-            <h2 style="margin: 5px 0; font-size: 18px;">Optimal Start Time: 19:30 EET</h2>
-            <p style="margin: 0; font-size: 14px; color: #53fc18;">Expected Viewer Peak: +42% vs average</p>
+  <div class="phone-frame">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-badge">S</div>
+        <div class="brand-text">
+          <h1>StreamSpotter</h1>
+          <p>AI Go-Live Time Forecaster</p>
         </div>
-    </div>
+      </div>
+      <span class="version-pill">V2 Mockup</span>
+    </header>
 
-    <script>
-        function predict() {
-            document.getElementById('prediction-result').style.display = 'block';
-        }
-    </script>
+    <!-- Main Scrollable Content -->
+    <main class="app-content">
+
+      <!-- SCREEN 1: FORECAST -->
+      <section id="screen-forecast" class="screen active">
+        <div class="intro-banner">
+          <h2>Find your best time to go live</h2>
+          <p>Choose your streaming platform, game, and channel size. Our AI model balances viewer demand against live competition.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Stream Setup</div>
+
+          <div class="field">
+            <label>Platform</label>
+            <div class="platform-pills" id="platformPills">
+              <button class="pill-btn active" data-platform="Twitch">Twitch</button>
+              <button class="pill-btn" data-platform="Kick">Kick</button>
+              <button class="pill-btn" data-platform="YouTube">YouTube</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="gameSelect">Game Category</label>
+            <select id="gameSelect">
+              <option value="eafc">EA Sports FC 26</option>
+              <option value="cod">Call of Duty: Warzone</option>
+              <option value="valorant">Valorant</option>
+              <option value="lol">League of Legends</option>
+              <option value="gtav">GTA V Roleplay</option>
+              <option value="fortnite">Fortnite</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="tzSelect">Your Timezone</label>
+            <select id="tzSelect">
+              <option value="EET" data-offset="0">Europe / Athens (EET)</option>
+              <option value="CET" data-offset="-1">Central Europe (CET)</option>
+              <option value="GMT" data-offset="-2">UK / London (GMT)</option>
+              <option value="EST" data-offset="-7">US East (EST)</option>
+              <option value="PST" data-offset="-10">US West (PST)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sizeSelect">Channel Size (Personalization)</label>
+            <select id="sizeSelect">
+              <option value="new">New Streamer (0–50 avg viewers)</option>
+              <option value="growing">Growing (50–500 avg viewers)</option>
+              <option value="established">Established (500+ avg viewers)</option>
+            </select>
+          </div>
+
+          <button class="primary-btn" id="predictBtn">Find Best Go-Live Time</button>
+        </div>
+
+        <!-- Dynamic Prediction Result -->
+        <div class="card result-card" id="resultCard">
+          <div class="card-title">
+            <span>AI Forecast Result</span>
+            <span id="resultMeta" style="color: var(--accent); text-transform: none;">Twitch · EA Sports FC 26</span>
+          </div>
+
+          <div class="result-header">
+            <div>
+              <div class="best-time" id="bestTimeVal">19:30 EET</div>
+              <div class="best-time-sub" id="bestWindowVal">Optimal window: 19:30 – 22:00</div>
+            </div>
+            <div class="boost-badge" id="boostVal">+42% Reach</div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="val" id="compVal">Low</div>
+              <div class="lbl">Competition</div>
+            </div>
+            <div class="metric-box">
+              <div class="val" id="demandVal">High</div>
+              <div class="lbl">Viewer Demand</div>
+            </div>
+            <div class="metric-box">
+              <div class="val" id="confVal">89%</div>
+              <div class="lbl">AI Confidence</div>
+            </div>
+          </div>
+
+          <div class="why-box" id="whyText">
+            <strong>Why this time?</strong> Evening European players log off and switch to watching streams, while top creators in EA Sports FC 26 haven't peaked yet.
+          </div>
+        </div>
+
+        <!-- Hourly Opportunity Chart -->
+        <div class="card">
+          <div class="card-title">
+            <span>Hourly Opportunity Score</span>
+            <span style="font-size: 11px; color: var(--muted); text-transform: none;">Peak highlighted</span>
+          </div>
+          <div class="chart-bars" id="hourlyChart"></div>
+        </div>
+
+        <p class="demo-footnote">Simulated AI forecast data for interactive prototype demonstration.</p>
+      </section>
+
+      <!-- SCREEN 2: TRENDS (7-DAY HISTORY) -->
+      <section id="screen-trends" class="screen">
+        <div class="intro-banner">
+          <h2>Past 7 Days Performance</h2>
+          <p id="trendsSubtitle">Historical viewer-to-streamer ratio for EA Sports FC 26 on Twitch.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>7-Day Audience Demand</span>
+            <span style="color: var(--success); text-transform: none;" id="bestDayPill">Best: Friday</span>
+          </div>
+          <div class="chart-bars" id="weeklyChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Daily Competition Breakdown</div>
+          <div id="trendsList"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: TIPS -->
+      <section id="screen-tips" class="screen">
+        <div class="intro-banner">
+          <h2>Personalized Growth Tips</h2>
+          <p id="tipsSubtitle">Tailored recommendations for your channel size and selected game.</p>
+        </div>
+
+        <div class="card" id="tipsContainer"></div>
+      </section>
+
+      <!-- SCREEN 4: PROFILE -->
+      <section id="screen-profile" class="screen">
+        <div class="intro-banner">
+          <h2>Streamer Profile</h2>
+          <p>Save your default setup so StreamSpotter personalizes your forecasts automatically — no login required.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Your Defaults</div>
+          <div class="field">
+            <label for="handleInput">Channel Name</label>
+            <input type="text" id="handleInput" value="AlexPlaysTV" placeholder="e.g. YourChannelName" />
+          </div>
+          <div class="field">
+            <label for="prefPlatform">Default Platform</label>
+            <select id="prefPlatform">
+              <option value="Twitch">Twitch</option>
+              <option value="Kick">Kick</option>
+              <option value="YouTube">YouTube</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prefGame">Main Game</label>
+            <select id="prefGame">
+              <option value="eafc">EA Sports FC 26</option>
+              <option value="cod">Call of Duty: Warzone</option>
+              <option value="valorant">Valorant</option>
+              <option value="lol">League of Legends</option>
+              <option value="gtav">GTA V Roleplay</option>
+              <option value="fortnite">Fortnite</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prefSize">Channel Size</label>
+            <select id="prefSize">
+              <option value="new">New Streamer (0–50 avg viewers)</option>
+              <option value="growing">Growing (50–500 avg viewers)</option>
+              <option value="established">Established (500+ avg viewers)</option>
+            </select>
+          </div>
+          <button class="primary-btn" id="saveProfileBtn">Save Preferences &amp; Apply</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Updated!</div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-btn active" data-screen="forecast">
+        <span class="ico">⚡</span>
+        <span>Forecast</span>
+      </button>
+      <button class="nav-btn" data-screen="trends">
+        <span class="ico">📊</span>
+        <span>Trends</span>
+      </button>
+      <button class="nav-btn" data-screen="tips">
+        <span class="ico">💡</span>
+        <span>Tips</span>
+      </button>
+      <button class="nav-btn" data-screen="profile">
+        <span class="ico">👤</span>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // Simulated dataset per game
+    const GAME_DATA = {
+      eafc: {
+        name: "EA Sports FC 26",
+        baseHourEET: 19,
+        baseMin: 30,
+        boost: 42,
+        comp: "Low",
+        demand: "High",
+        conf: 89,
+        why: "Evening European football fans finish playing and switch to watching matches, while top creators peak 2 hours later.",
+        hourly: [22, 35, 58, 94, 86, 60, 40],
+        weekly: [55, 62, 68, 74, 95, 91, 82],
+        bestDay: "Friday"
+      },
+      cod: {
+        name: "Call of Duty: Warzone",
+        baseHourEET: 21,
+        baseMin: 0,
+        boost: 36,
+        comp: "Medium",
+        demand: "Very High",
+        conf: 86,
+        why: "Late-evening overlap between EU night owls and US afternoon viewers creates strong squad-stream engagement.",
+        hourly: [18, 28, 45, 72, 96, 88, 64],
+        weekly: [50, 58, 65, 79, 92, 96, 85],
+        bestDay: "Saturday"
+      },
+      valorant: {
+        name: "Valorant",
+        baseHourEET: 17,
+        baseMin: 30,
+        boost: 31,
+        comp: "Medium",
+        demand: "High",
+        conf: 84,
+        why: "Late-afternoon window captures students and ranked players warming up before major esports co-streams start.",
+        hourly: [30, 54, 92, 81, 68, 50, 35],
+        weekly: [64, 60, 72, 80, 89, 86, 78],
+        bestDay: "Friday"
+      },
+      lol: {
+        name: "League of Legends",
+        baseHourEET: 18,
+        baseMin: 0,
+        boost: 28,
+        comp: "High",
+        demand: "Very High",
+        conf: 82,
+        why: "Starting just before prime-time helps smaller channels build early chat momentum before top-100 streamers go live.",
+        hourly: [25, 48, 88, 84, 75, 55, 38],
+        weekly: [68, 64, 70, 76, 88, 90, 84],
+        bestDay: "Saturday"
+      },
+      gtav: {
+        name: "GTA V Roleplay",
+        baseHourEET: 22,
+        baseMin: 0,
+        boost: 47,
+        comp: "Low",
+        demand: "High",
+        conf: 91,
+        why: "Roleplay audiences binge long late-night sessions; competition drops sharply after 22:00 while watch-time stays high.",
+        hourly: [15, 22, 38, 62, 85, 97, 78],
+        weekly: [58, 61, 66, 72, 90, 95, 88],
+        bestDay: "Saturday"
+      },
+      fortnite: {
+        name: "Fortnite",
+        baseHourEET: 16,
+        baseMin: 30,
+        boost: 39,
+        comp: "Medium",
+        demand: "High",
+        conf: 88,
+        why: "After-school hours drive a sharp spike in discoverability before evening tournament streams saturate the directory.",
+        hourly: [42, 93, 84, 65, 52, 38, 25],
+        weekly: [62, 65, 71, 75, 91, 94, 89],
+        bestDay: "Saturday"
+      }
+    };
+
+    const PLATFORM_MOD = {
+      Twitch: { hourShift: 0, boostMod: 0, label: "Twitch" },
+      Kick: { hourShift: 1, boostMod: 6, label: "Kick" },
+      YouTube: { hourShift: -1, boostMod: -3, label: "YouTube" }
+    };
+
+    const SIZE_MOD = {
+      new: { hourShift: -1, boostMod: 5, compNote: "Shifted 1h earlier to avoid top-streamer saturation for a new channel." },
+      growing: { hourShift: 0, boostMod: 0, compNote: "Balanced peak-hour slot to maximize browse-page discovery." },
+      established: { hourShift: 1, boostMod: -4, compNote: "Prime-time slot optimized for maximum concurrent viewer ceiling." }
+    };
+
+    let selectedPlatform = "Twitch";
+
+    const gameSelect = document.getElementById("gameSelect");
+    const tzSelect = document.getElementById("tzSelect");
+    const sizeSelect = document.getElementById("sizeSelect");
+    const predictBtn = document.getElementById("predictBtn");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function formatHour(h, m) {
+      const normH = ((h % 24) + 24) % 24;
+      return `${String(normH).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function updateForecast(notify = false) {
+      const gameKey = gameSelect.value;
+      const game = GAME_DATA[gameKey];
+      const tzOption = tzSelect.options[tzSelect.selectedIndex];
+      const tzCode = tzOption.value;
+      const tzOffset = parseInt(tzOption.dataset.offset, 10);
+      const sizeKey = sizeSelect.value;
+      const plat = PLATFORM_MOD[selectedPlatform];
+      const size = SIZE_MOD[sizeKey];
+
+      const startH = game.baseHourEET + tzOffset + plat.hourShift + size.hourShift;
+      const endH = startH + 2;
+      const finalBoost = Math.max(12, game.boost + plat.boostMod + size.boostMod);
+
+      document.getElementById("resultMeta").textContent = `${plat.label} · ${game.name}`;
+      document.getElementById("bestTimeVal").textContent = `${formatHour(startH, game.baseMin)} ${tzCode}`;
+      document.getElementById("bestWindowVal").textContent = `Optimal window: ${formatHour(startH, game.baseMin)} – ${formatHour(endH, game.baseMin)}`;
+      document.getElementById("boostVal").textContent = `+${finalBoost}% Reach`;
+      document.getElementById("compVal").textContent = sizeKey === "new" && game.comp === "High" ? "Medium" : game.comp;
+      document.getElementById("demandVal").textContent = game.demand;
+      document.getElementById("confVal").textContent = `${game.conf}%`;
+      document.getElementById("whyText").innerHTML = `<strong>Why this time?</strong> ${game.why} ${size.compNote}`;
+
+      // Render Hourly Chart
+      const hoursLabels = [14, 16, 18, 20, 22, 0, 2].map(h => formatHour(h + tzOffset, 0).slice(0, 2) + "h");
+      const maxVal = Math.max(...game.hourly);
+      const hourlyChart = document.getElementById("hourlyChart");
+      hourlyChart.innerHTML = game.hourly.map((val, idx) => `
+        <div class="bar-col">
+          <div class="bar-fill ${val === maxVal ? "peak" : ""}" style="height: ${val}%;" title="Score: ${val}/100"></div>
+          <span class="bar-label">${hoursLabels[idx]}</span>
+        </div>
+      `).join("");
+
+      updateTrends(game, plat.label);
+      updateTips(game, plat.label, sizeKey);
+
+      if (notify) {
+        showToast(`Forecast updated for ${game.name}`);
+      }
+    }
+
+    function updateTrends(game, platformName) {
+      document.getElementById("trendsSubtitle").textContent = `Historical viewer-to-streamer ratio for ${game.name} on ${platformName}.`;
+      document.getElementById("bestDayPill").textContent = `Best: ${game.bestDay}`;
+
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const maxW = Math.max(...game.weekly);
+      document.getElementById("weeklyChart").innerHTML = game.weekly.map((val, i) => `
+        <div class="bar-col">
+          <div class="bar-fill ${val === maxW ? "peak" : ""}" style="height: ${val}%;"></div>
+          <span class="bar-label">${days[i]}</span>
+        </div>
+      `).join("");
+
+      const fullDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+      document.getElementById("trendsList").innerHTML = fullDays.map((d, i) => {
+        const score = game.weekly[i];
+        const compClass = score >= 85 ? "low" : score >= 68 ? "med" : "high";
+        const compText = score >= 85 ? "Low Competition" : score >= 68 ? "Balanced" : "Crowded";
+        return `
+          <div class="trend-row">
+            <span><strong>${d}</strong> · Demand ${score}%</span>
+            <span class="tag ${compClass}">${compText}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateTips(game, platformName, sizeKey) {
+      document.getElementById("tipsSubtitle").textContent = `Tailored for ${game.name} on ${platformName}.`;
+      const sizeTip = sizeKey === "new"
+        ? { ico: "🎯", title: "Avoid Peak Saturation", desc: "Go live 45–60 minutes before mega-streamers start so your channel ranks higher in browse results." }
+        : sizeKey === "growing"
+        ? { ico: "🤝", title: "End with Strategic Raids", desc: "Raid similarly sized creators in " + game.name + " at the end of your optimal window to build recurring viewers." }
+        : { ico: "🔥", title: "Maximize Prime-Time Retention", desc: "Schedule your main event or viewer matches 30 minutes into the peak window to hold concurrent viewership." };
+
+      const tips = [
+        sizeTip,
+        { ico: "⏱️", title: "Consistency Beats Duration", desc: `Streaming 2.5 hours inside your ${game.bestDay} optimal window outperforms 6-hour off-peak marathons.` },
+        { ico: "📣", title: "Pre-Stream Alert", desc: `Post a quick Discord/TikTok reminder 20 minutes before going live on ${platformName} to trigger early algorithmic push.` }
+      ];
+
+      document.getElementById("tipsContainer").innerHTML = tips.map(t => `
+        <div class="tip-item">
+          <div class="tip-icon">${t.ico}</div>
+          <div>
+            <h4>${t.title}</h4>
+            <p>${t.desc}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Platform Pill Clicks
+    document.querySelectorAll("#platformPills .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#platformPills .pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedPlatform = btn.dataset.platform;
+        updateForecast(false);
+      });
+    });
+
+    // Live updates on dropdown change + button click
+    [gameSelect, tzSelect, sizeSelect].forEach(el => {
+      el.addEventListener("change", () => updateForecast(false));
+    });
+    predictBtn.addEventListener("click", () => updateForecast(true));
+
+    // Bottom Navigation Switching
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.screen;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(`screen-${target}`).classList.add("active");
+      });
+    });
+
+    // Profile Save & Apply
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      const pPlat = document.getElementById("prefPlatform").value;
+      const pGame = document.getElementById("prefGame").value;
+      const pSize = document.getElementById("prefSize").value;
+
+      selectedPlatform = pPlat;
+      document.querySelectorAll("#platformPills .pill-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.platform === pPlat);
+      });
+      gameSelect.value = pGame;
+      sizeSelect.value = pSize;
+
+      updateForecast(false);
+      showToast("Profile saved & applied to Forecast!");
+    });
+
+    // Initial render
+    updateForecast(false);
+  </script>
 </body>
 </html>
