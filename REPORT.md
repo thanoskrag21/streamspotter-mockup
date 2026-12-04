@@ -3,7 +3,7 @@
 ## 1. Overview of the Evaluation Process
 To validate Version 1 (V1) of **StreamSpotter** and plan improvements for Version 2 (V2), we reached out to our 5 assigned peer reviewer teams with our public GitHub repository link and instructions to test `index.html` before answering our interview questions.
 
-We collected structured feedback from **4 out of 5 reviewer teams** (Team 5 was contacted and remains pending at the time of writing). Each team tested the interactive V1 mockup and answered questions regarding target audience, initial actions, friction points, suggested additions, and core strengths.
+We collected structured feedback from **all 5 reviewer teams**. Teams 1–4 evaluated Version 1 (V1) and directly shaped the redesign for V2. Team 5 responded after V2 was published, providing valuable post-release validation of our V2 improvements as well as actionable ideas for a future V3 iteration.
 
 ---
 
@@ -37,6 +37,13 @@ We collected structured feedback from **4 out of 5 reviewer teams** (Team 5 was 
 * **Suggested Additions:** Additional pages (e.g., statistics and streaming tips), more games and timezones, a user profile section, renaming the *"Run Predictive Model"* button to something more user-friendly, and a more visually appealing design.
 * **What They Liked Most:** Good core idea, though it needed additional features to feel complete and genuinely useful.
 
+### Reviewer Team 5 *(Evaluated V2 — Post-Release Validation)*
+* **Target Audience:** Correctly identified as streamers looking to maximize their viewership.
+* **First Action:** Ran a forecast for EA Sports FC 26 to inspect the generated data.
+* **Hesitations / Friction Points:** Did not get stuck, but noted that the competition labels in the Trends tab (*Crowded*, *Balanced*, *Low Competition*) lack context. Suggested adding an info button or tooltip next to each label explaining the underlying data criteria.
+* **Suggested Additions / Changes:** Add explanations/tooltips for the competition breakdown labels, and reconsider whether the **Tips** section needs its own dedicated tab unless more interactive features are added to it.
+* **What They Liked Most:** The entire UX and UI — described as very clean, easy to navigate, and genuinely useful, with potential to expand beyond gaming to influencers and podcasters in the future.
+
 ---
 
 ## 3. Changes Implemented in V2 (and Justifications)
@@ -59,3 +66,10 @@ Based on the recurring patterns across all four interviews, we implemented the f
    * **Why not implemented:** Teams 1 and 3 specifically praised StreamSpotter's simplicity and lack of complicated steps. Adding a mandatory sign-up/login flow in an interactive prototype creates unnecessary friction without adding value. Instead, we implemented a lightweight **Profile** tab where users can set and apply their default channel preferences immediately without credentials.
 2. **Live Streaming Platform API Integration (Real-Time Twitch/Kick/YouTube Data)** *(implied by requests for live stats/personalization)*
    * **Why not implemented:** Connecting live third-party APIs requires backend servers, API keys, and authentication, which are outside the scope of a standalone client-side mockup. To keep the prototype zero-install (opening via a single click on `index.html`), V2 uses realistic, structured datasets per game, platform, and channel tier to accurately simulate the full AI forecasting experience.
+
+   ---
+
+## 5. V2 Validation & Future Considerations (V3)
+Feedback from Reviewer Team 5 confirmed that the V2 redesign successfully resolved the core usability, clarity, and visual issues raised by Teams 1–4. Their two remaining suggestions are logged for a potential V3 release:
+* **Competition Label Tooltips:** Adding an interactive info icon (`?`) next to *Crowded / Balanced / Low Competition* in the Trends tab to explain the viewer-to-streamer ratio thresholds.
+* **Evaluating the Tips Tab:** Keeping **Tips** as a dedicated tab for now (as explicitly requested by Team 4), with the option in V3 to either expand it with interactive checklists/alerts or merge it into the Forecast screen if kept lightweight.
